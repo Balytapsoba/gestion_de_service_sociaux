@@ -1,0 +1,492 @@
+
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Beneficiaire {
+    private static int compteurId = 1;
+    
+    private int id;
+    private String nom;
+    private String prenom;
+    private int age;
+    private String adresse;
+    private String situationFamiliale;
+    private double revenusMensuels;
+    private List<Intervention> interventions;
+    
+    public Beneficiaire(String nom, String prenom, int age, String adresse, 
+                       String situationFamiliale, double revenusMensuels) {
+        this.id = compteurId++;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.age = age;
+        this.adresse = adresse;
+        this.situationFamiliale = situationFamiliale;
+        this.revenusMensuels = revenusMensuels;
+        this.interventions = new ArrayList<>();
+    }
+    
+    public boolean estEligible(Service service) {
+        // Logique d'éligibilité basée sur les critères du service
+        return service.getCriteres().stream()
+                .allMatch(critere -> this.satisfaitCritere(critere));
+    }
+    
+    private boolean satisfaitCritere(String critere) {
+        switch(critere.toLowerCase()) {
+            case "faible revenu":
+                return this.revenusMensuels < 1000;
+            case "famille monoparentale":
+                return this.situationFamiliale.equalsIgnoreCase("monoparental");
+            case "senior":
+                return this.age >= 60;
+            //  
+            default:
+                return false;
+        }
+    }
+    
+    public void ajouterIntervention(Intervention intervention) {
+        this.interventions.add(intervention);
+    }
+    
+    public List<Intervention> getInterventions() {
+        return new ArrayList<>(interventions);
+    }
+    
+    // Getters et setters
+    public int getId() { return id; }
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+    public String getPrenom() { return prenom; }
+    public void setPrenom(String prenom) { this.prenom = prenom; }
+    // ... autres getters et setters
+}
+ import java.util.List;
+
+public class Service {
+    private static int compteurId = 1;
+    
+    private int id;
+    private String nom;
+    private String description;
+    private List<String> criteres;
+    
+    public Service(String nom, String description, List<String> criteres) {
+        this.id = compteurId++;
+        this.nom = nom;
+        this.description = description;
+        this.criteres = criteres;
+    }
+    
+    // Getters et setters
+    public int getId() { return id; }
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public List<String> getCriteres() { return criteres; }
+    public void setCriteres(List<String> criteres) { this.criteres = criteres; }
+}
+
+public class Intervention {
+    private static int compteurId = 1;
+    
+    private int id;
+    private Date date;
+    private String type;
+    private String description;
+    private String statut; // "Planifiée", "En cours", "Terminée", "Annulée"
+    private Beneficiaire beneficiaire;
+    private Intervenant intervenant;
+    
+    public Intervention(Date date, String type, String description, 
+                       Beneficiaire beneficiaire, Intervenant intervenant) {
+        this.id = compteurId++;
+        this.date = date;
+        this.type = type;
+        this.description = description;
+        this.statut = "Planifiée";
+        this.beneficiaire = beneficiaire;
+        this.intervenant = intervenant;
+        
+        // Ajouter cette intervention au bénéficiaire
+        beneficiaire.ajouterIntervention(this);
+    }
+    
+    public void changerStatut(String nouveauStatut) {
+        this.statut = nouveauStatut;
+    }
+    
+    // Getters et setters
+    public int getId() { return id; }
+    public Date getDate() { return date; }
+    public void setDate(Date date) { this.date = date; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getStatut() { return statut; }
+    public Beneficiaire getBeneficiaire() { return beneficiaire; }
+    public Intervenant getIntervenant() 
+    { return
+public class Allocation extends Intervention {
+    private double montant;
+    private String periodicite; // "Mensuelle", "Trimestrielle", "Ponctuelle"
+    
+    public Allocation(Date date, String description, Beneficiaire beneficiaire, 
+                     Intervenant intervenant, double montant, String periodicite) {
+        super(date, "Allocation", description, beneficiaire, intervenant);
+        this.montant = montant;
+        this.periodicite = periodicite;
+    }
+    
+    // Getters et setters spécifiques à Allocation
+    public double getMontant() { return montant; }
+    public void setMontant(double montant) { this.montant = montant; }
+    public String getPeriodicite() { return periodicite; }
+    public void setPeriodicite(String periodicite) { this.periodicite = periodicite; }
+}
+import java.util.List;
+
+public class Intervenant {
+    private static int compteurId = 1;
+    
+    private int id;
+    private String nom;
+    private String prenom;
+    private Service service;
+    private List<String> competences;
+    
+    public Intervenant(String nom, String prenom, Service service, List<String> competences) {
+        this.id = compteurId++;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.service = service;
+        this.competences = new ArrayList<>(competences);
+    }
+    
+    public boolean peutIntervenir(String typeIntervention) {
+        return competences.stream()
+                .anyMatch(competence -> competence.equalsIgnoreCase(typeIntervention));
+    }
+    
+    // Getters et setters
+    public int getId() { return id; }
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+    public String getPrenom() { return prenom; }
+    public void setPrenom(String prenom) { this.prenom = prenom; }
+    public Service getService() { return service; }
+    public void setService(Service service) { this.service = service; }
+    public List<String> getCompetences() { return competences; }
+    public void setCompetences(List<String> competences) { this.competences = competences; }
+}
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class GestionServicesSociaux {
+    private List<Beneficiaire> beneficiaires;
+    private List<Service> services;
+    private List<Intervenant> intervenants;
+    private List<Intervention> interventions;
+    
+    public GestionServicesSociaux() {
+        this.beneficiaires = new ArrayList<>();
+        this.services = new ArrayList<>();
+        this.intervenants = new ArrayList<>();
+        this.interventions = new ArrayList<>();
+    }
+    
+    public void ajouterBeneficiaire(Beneficiaire beneficiaire) {
+        beneficiaires.add(beneficiaire);
+    }
+    
+    public void ajouterService(Service service) {
+        services.add(service);
+    }
+    
+    public void ajouterIntervenant(Intervenant intervenant) {
+        intervenants.add(intervenant);
+    }
+    
+    public void ajouterIntervention(Intervention intervention) {
+        interventions.add(intervention);
+    }
+    
+    public List<Beneficiaire> getBeneficiairesEligibles(Service service) {
+        return beneficiaires.stream()
+                .filter(b -> b.estEligible(service))
+                .collect(Collectors.toList());
+    }
+    
+    public List<Intervention> getInterventionsParBeneficiaire(int idBeneficiaire) {
+        return interventions.stream()
+                .filter(i -> i.getBeneficiaire().getId() == idBeneficiaire)
+                .collect(Collectors.toList());
+    }
+    
+    public List<Intervention> getInterventionsParIntervenant(int idIntervenant) {
+        return interventions.stream()
+                .filter(i -> i.getIntervenant().getId() == idIntervenant)
+                .collect(Collectors.toList());
+    }
+    
+    public double getCoutTotalAllocations() {
+        return interventions.stream()
+                .filter(i -> i instanceof Allocation)
+                .map(i -> (Allocation) i)
+                .mapToDouble(Allocation::getMontant)
+                .sum();
+    }
+    
+    // Méthodes supplémentaires pour la gestion...
+}
+import java.util.Date;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        // Initialisation du système
+       
+       // Création de services
+        List<String> criteresAideAlimentaire = Arrays.asList("Faible revenu");
+        Service aideAlimentaire = new Service("Aide alimentaire", 
+                                            "Distribution de colis alimentaires", 
+                                            criteresAideAlimentaire);
+        
+        List<String> criteresAideLogement = Arrays.asList("Faible revenu", "Famille monoparentale");
+        Service aideLogement = new Service("Aide au logement", 
+                                         "Aide pour le paiement des loyers", 
+                                         criteresAideLogement);
+        
+        gestion.ajouterService(aideAlimentaire);
+        gestion.ajouterService(aideLogement);
+        
+        // Création d'intervenants
+        List<String> competencesMarie = Arrays.asList("Aide alimentaire", "Accueil");
+        Intervenant marie = new Intervenant("Dupont", "Marie", aideAlimentaire, competencesMarie);
+        
+        List<String> competencesPierre = Arrays.asList("Aide logement", "Administratif");
+        Intervenant pierre = new Intervenant("Martin", "Pierre", aideLogement, competencesPierre);
+        
+        gestion.ajouterIntervenant(marie);
+        gestion.ajouterIntervenant(pierre);
+        
+        // Création de bénéficiaires
+        Beneficiaire jean = new Beneficiaire("Durand", "Jean", 35, "12 rue de la Ville", 
+                                           "monoparental", 850);
+        Beneficiaire sophie = new Beneficiaire("Leroy", "Sophie", 72, "45 avenue des Fleurs", 
+                                             "seule", 1200);
+        
+        gestion.ajouterBeneficiaire(jean);
+        gestion.ajouterBeneficiaire(sophie);
+        
+        // Vérification de l'éligibilité
+        System.out.println("Jean éligible à l'aide alimentaire: " + jean.estEligible(aideAlimentaire));
+        System.out.println("Sophie éligible à l'aide au logement: " + sophie.estEligible(aideLogement));
+        
+        // Création d'interventions
+        Allocation allocationJean = new Allocation(new Date(), "Aide exceptionnelle", 
+                                                 jean, pierre, 300, "Ponctuelle");
+        gestion.ajouterIntervention(allocationJean);
+        
+        // Affichage des statistiques
+        System.out.println("Coût total des allocations: " + gestion.getCoutTotalAllocations() + "€");
+        
+        // Liste des bénéficiaires éligibles à un service
+        System.out.println("Bénéficiaires éligibles à l'aide alimentaire:");
+        gestion.getBeneficiairesEligibles(aideAlimentaire)
+                .forEach(b -> System.out.println("- " + b.getPrenom() + " " + b.getNom()));
+    }
+}
+import java.util.ArrayList;
+import java.util.List;
+
+public class Beneficiaire {
+    private static int compteurId = 1;
+    
+    private int id;
+    private String nom;
+    private String prenom;
+    private int age;
+    private String adresse;
+    private String situationFamiliale;
+    private double revenusMensuels;
+    private List<Intervention> interventions;
+    
+    public Beneficiaire(String nom, String prenom, int age, String adresse, 
+                       String situationFamiliale, double revenusMensuels) {
+        this.id = compteurId++;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.age = age;
+        this.adresse = adresse;
+        this.situationFamiliale = situationFamiliale;
+        this.revenusMensuels = revenusMensuels;
+        this.interventions = new ArrayList<>();
+    }
+    
+    public boolean estEligible(Service service) {
+        return service.getCriteres().stream()
+                .allMatch(critere -> this.satisfaitCritere(critere));
+    }
+    
+    private boolean satisfaitCritere(String critere) {
+        switch(critere.toLowerCase()) {
+            case "faible revenu":
+                return this.revenusMensuels < 1000;
+            case "famille monoparentale":
+                return this.situationFamiliale.equalsIgnoreCase("monoparental");
+            case "senior":
+                return this.age >= 60;
+            case "handicap":
+                // À compléter selon les critères
+                return false;
+            default:
+                return false;
+        }
+    }
+    
+    public void ajouterIntervention(Intervention intervention) {
+        this.interventions.add(intervention);
+    }
+    
+    public List<Intervention> getInterventionsParType(TypeIntervention type) {
+        List<Intervention> result = new ArrayList<>();
+        for (Intervention interv : interventions) {
+            if (interv.getType() == type) {
+                result.add(interv);
+            }
+        }
+        return result;
+    }
+    
+    // Getters et setters
+    public int getId() { return id; }
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+    public String getPrenom() { return prenom; }
+    public void setPrenom(String prenom) { this.prenom = prenom; }
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
+    public String getAdresse() { return adresse; }
+    public void setAdresse(String adresse) { this.adresse = adresse; }
+    public String getSituationFamiliale() { return situationFamiliale; }
+    public void setSituationFamiliale(String situationFamiliale) { this.situationFamiliale = situationFamiliale; }
+    public double getRevenusMensuels() { return revenusMensuels; }
+    public void setRevenusMensuels(double revenusMensuels) { this.revenusMensuels = revenusMensuels; }
+    public List<Intervention> getInterventions() { return new ArrayList<>(interventions); }
+    
+    @Override
+    public String toString() {
+        return "Beneficiaire{" +
+                "id=" + id +
+                ", nom='" + nom + '\'' +
+                ", prenom='" + prenom + '\'' +
+                ", age=" + age +
+                ", adresse='" + adresse + '\'' +
+                ", situationFamiliale='" + situationFamiliale + '\'' +
+                ", revenusMensuels=" + revenusMensuels +
+                '}';
+    }
+}
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class BeneficiaireDAOImpl implements BeneficiaireDAO {
+    private List<Beneficiaire> beneficiaires = new ArrayList<>();
+    
+    @Override
+    public void ajouterBeneficiaire(Beneficiaire beneficiaire) {
+        beneficiaires.add(beneficiaire);
+    }
+    
+    @Override
+    public Beneficiaire trouverParId(int id) {
+        Optional<Beneficiaire> result = beneficiaires.stream()
+                .filter(b -> b.getId() == id)
+                .findFirst();
+        return result.orElse(null);
+    }
+    
+    @Override
+    public List<Beneficiaire> listerTous() {
+        return new ArrayList<>(beneficiaires);
+    }
+    
+    @Override
+    public void mettreAJour(Beneficiaire beneficiaire) {
+        Beneficiaire existant = trouverParId(beneficiaire.getId());
+        if (existant != null) {
+            existant.setNom(beneficiaire.getNom());
+            existant.setPrenom(beneficiaire.getPrenom());
+            existant.setAge(beneficiaire.getAge());
+            existant.setAdresse(beneficiaire.getAdresse());
+            existant.setSituationFamiliale(beneficiaire.getSituationFamiliale());
+            existant.setRevenusMensuels(beneficiaire.getRevenusMensuels());
+        }
+    }
+    
+    @Override
+    public void supprimer(int id) {
+        beneficiaires.removeIf(b -> b.getId() == id);
+    }
+    
+    @Override
+    public List<Beneficiaire> trouverParNom(String nom) {
+        List<Beneficiaire> result = new ArrayList<>();
+        for (Beneficiaire b : beneficiaires) {
+            if (b.getNom().equalsIgnoreCase(nom)) {
+                result.add(b);
+            }
+        }
+        return result;
+    }
+ import com.servicesociaux.dao.BeneficiaireDAO;
+import com.servicesociaux.dao.BeneficiaireDAOImpl;
+import com.servicesociaux.models.Beneficiaire;
+import com.servicesociaux.models.Service;
+import java.util.List;
+
+public class GestionBeneficiaires {
+    private BeneficiaireDAO beneficiaireDAO;
+    
+    public GestionBeneficiaires() {
+        this.beneficiaireDAO = new BeneficiaireDAOImpl();
+    }
+    
+    public void ajouterBeneficiaire(Beneficiaire beneficiaire) {
+        beneficiaireDAO.ajouterBeneficiaire(beneficiaire);
+    }
+    
+    public Beneficiaire trouverBeneficiaire(int id) {
+        return beneficiaireDAO.trouverParId(id);
+    }
+    
+    public List<Beneficiaire> listerBeneficiaires() {
+        return beneficiaireDAO.listerTous();
+    }
+    
+    public void mettreAJourBeneficiaire(Beneficiaire beneficiaire) {
+        beneficiaireDAO.mettreAJour(beneficiaire);
+    }
+    
+    public void supprimerBeneficiaire(int id) {
+        beneficiaireDAO.supprimer(id);
+    }
+    
+    public List<Beneficiaire> rechercherParNom(String nom) {
+        return beneficiaireDAO.trouverParNom(nom);
+    }
+    
+    public boolean verifierEligibilite(int idBeneficiaire, Service service) {
+        Beneficiaire beneficiaire = beneficiaireDAO.trouverParId(idBeneficiaire);
+        if (beneficiaire != null) {
+            return beneficiaire.estEligible(service);
+        }
+        return false;
+    }
+}
